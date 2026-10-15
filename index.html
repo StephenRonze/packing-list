@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ma Liste de Valise - Générateur Personnalisé</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 30px 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            opacity: 0.9;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .control-group {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .control-group h3 {
+            margin-bottom: 10px;
+            color: var(--primary);
+            font-size: 1.1em;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        input[type="text"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+        
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+        
+        button {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        button.secondary {
+            background-color: var(--light);
+            color: var(--dark);
+        }
+        
+        button.secondary:hover {
+            background-color: #d5dbdb;
+        }
+        
+        button.danger {
+            background-color: var(--danger);
+        }
+        
+        button.danger:hover {
+            background-color: #c0392b;
+        }
+        
+        button.success {
+            background-color: var(--success);
+        }
+        
+        button.success:hover {
+            background-color: #219653;
+        }
+        
+        button.block {
+            display: block;
+            width: 100%;
+        }
+        
+        .add-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .add-form input {
+            flex: 1;
+        }
+        
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .category {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .category h2 {
+            color: var(--primary);
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .category-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .category-actions button {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .items-list {
+            list-style: none;
+        }
+        
+        .items-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .items-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .items-list li.hidden {
+            display: none;
+        }
+        
+        .item-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .item-label {
+            flex: 1;
+            cursor: pointer;
+        }
+        
+        .item-label.checked {
+            text-decoration: line-through;
+            color: #999;
+        }
+        
+        .item-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .item-actions button {
+            padding: 3px 6px;
+            font-size: 11px;
+        }
+        
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            padding: 3px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+        
+        .delete-btn:hover {
+            background-color: #fee;
+        }
+        
+        .new-item-input {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .new-item-input input {
+            flex: 1;
+        }
+        
+        .templates-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        
+        .templates-section h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .template-list {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .template-item {
+            background: var(--light);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .template-item:hover {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .template-item.active {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .template-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .template-actions input {
+            flex: 1;
+        }
+        
+        .export-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        
+        .export-section h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .export-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .export-preview {
+            background: #f8f9fa;
+            border: 1px dashed #ddd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .stats {
+            text-align: center;
+            color: #666;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h2 {
+            color: var(--primary);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .close-modal:hover {
+            color: var(--danger);
+        }
+        
+        @media (max-width: 768px) {
+            .categories {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧳 Ma Liste de Valise</h1>
+            <p>Créez et personnalisez vos listes de voyage</p>
+        </header>
+
+        <!-- Section Modèles -->
+        <div class="templates-section">
+            <h2>📋 Mes Modèles de Liste</h2>
+            <div class="template-actions">
+                <input type="text" id="newTemplateName" placeholder="Nom du nouveau modèle...">
+                <button onclick="createNewTemplate()">Créer Nouveau Modèle</button>
+                <button onclick="saveCurrentTemplate()" class="success">Sauvegarder Modèle Actuel</button>
+            </div>
+            <div class="template-list" id="templateList"></div>
+            <div class="stats" id="stats"></div>
+        </div>
+
+        <!-- Section Contrôles -->
+        <div class="controls">
+            <div class="control-group">
+                <h3>➕ Ajouter un Article</h3>
+                <div class="add-form">
+                    <input type="text" id="newItemName" placeholder="Nom de l'article...">
+                    <select id="newItemCategory">
+                        <option value="">-- Catégorie --</option>
+                    </select>
+                    <button onclick="addNewItem()">Ajouter</button>
+                </div>
+            </div>
+            <div class="control-group">
+                <h3>⚙️ Actions</h3>
+                <button onclick="resetToDefault()" class="secondary">Réinitialiser (Grèce par défaut)</button>
+                <button onclick="toggleAllVisibility()" class="secondary">Tout afficher</button>
+                <button onclick="clearAllSelections()" class="secondary">Décocher tout</button>
+            </div>
+        </div>
+
+        <!-- Catégories et Articles -->
+        <div class="categories" id="categories"></div>
+
+        <!-- Section Export -->
+        <div class="export-section">
+            <h2>📤 Exporter la Liste</h2>
+            <div class="export-actions">
+                <button onclick="copyToClipboard()" class="success">Copier dans le Presse-papiers</button>
+                <button onclick="downloadAsText()" class="success">Télécharger TXT</button>
+                <button onclick="downloadAsPDF()" class="success">Télécharger PDF</button>
+                <button onclick="showPreview()" class="secondary">Prévisualiser</button>
+            </div>
+            <div class="export-preview" id="exportPreview" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Modal pour confirmation -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Confirmation</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // Données par défaut (modèle Grèce)
+        const defaultTemplate = {
+            name: "Grèce - Fin Octobre",
+            categories: {
+                documents: {
+                    name: "Documents & Admin",
+                    items: [
+                        { name: "Passeport/CNI (valide)", checked: false, visible: true },
+                        { name: "Carte européenne d'assurance maladie (CEAM)", checked: false, visible: true },
+                        { name: "Billets d'avion (numérique + papier)", checked: false, visible: true },
+                        { name: "Réservations hôtels/voiture/excursions", checked: false, visible: true },
+                        { name: "Carte bancaire (sans frais étranger)", checked: false, visible: true },
+                        { name: "Espèces (50-100€ en petites coupures)", checked: false, visible: true },
+                        { name: "Permis de conduire international (si location)", checked: false, visible: true },
+                        { name: "Copies numériques (cloud/email)", checked: false, visible: true }
+                    ]
+                },
+                vetements: {
+                    name: "Vêtements",
+                    items: [
+                        { name: "4-5 T-shirts (coton respirant)", checked: false, visible: true },
+                        { name: "2 chemises/chemisiers (lin/coton)", checked: false, visible: true },
+                        { name: "1 pull léger ou cardigan", checked: false, visible: true },
+                        { name: "1 veste imperméable coupe-vent", checked: false, visible: true },
+                        { name: "1 gilet chaud ou doudoune légère", checked: false, visible: true },
+                        { name: "2-3 pantalons (1 jean + 1 léger)", checked: false, visible: true },
+                        { name: "1 short", checked: false, visible: true },
+                        { name: "1 jupe/robe légère", checked: false, visible: true },
+                        { name: "Collants légers (si besoin)", checked: false, visible: true }
+                    ]
+                },
+                sousvetements: {
+                    name: "Sous-vêtements & Nuit",
+                    items: [
+                        { name: "7 culottes/chaussettes", checked: false, visible: true },
+                        { name: "2-3 soutiens-gorge (dont 1 sportif)", checked: false, visible: true },
+                        { name: "1 pyjama léger", checked: false, visible: true }
+                    ]
+                },
+                maillots: {
+                    name: "Maillots de Bain",
+                    items: [
+                        { name: "2 maillots de bain", checked: false, visible: true },
+                        { name: "Serviette microfibre", checked: false, visible: true }
+                    ]
+                },
+                chaussures: {
+                    name: "Chaussures",
+                    items: [
+                        { name: "Baskets confortables (marche)", checked: false, visible: true },
+                        { name: "Sandales légères (type Birkenstock)", checked: false, visible: true },
+                        { name: "Tong (plage/piscine)", checked: false, visible: true }
+                    ]
+                },
+                hygiene: {
+                    name: "Hygiène & Soins (<100ml)",
+                    items: [
+                        { name: "Shampoing + après-shampoing", checked: false, visible: true },
+                        { name: "Gel douche", checked: false, visible: true },
+                        { name: "Brosse à dents + dentifrice", checked: false, visible: true },
+                        { name: "Déodorant", checked: false, visible: true },
+                        { name: "Rasoir", checked: false, visible: true },
+                        { name: "Crème hydratante", checked: false, visible: true },
+                        { name: "Crème solaire (indice 30-50)", checked: false, visible: true },
+                        { name: "Baume à lèvres (UV)", checked: false, visible: true },
+                        { name: "Lingettes désinfectantes", checked: false, visible: true },
+                        { name: "Épingles à nourrice + élastiques", checked: false, visible: true }
+                    ]
+                },
+                medicaments: {
+                    name: "Médicaments",
+                    items: [
+                        { name: "Antidouleurs (paracétamol/ibuprofène)", checked: false, visible: true },
+                        { name: "Anti-diarrhéique (Imodium)", checked: false, visible: true },
+                        { name: "Pansements + désinfectant", checked: false, visible: true },
+                        { name: "Médicaments personnels + ordonnance", checked: false, visible: true },
+                        { name: "Masque + gel hydroalcoolique", checked: false, visible: true },
+                        { name: "Serviettes hygiéniques/tampons", checked: false, visible: true }
+                    ]
+                },
+                accessoires: {
+                    name: "Accessoires",
+                    items: [
+                        { name: "Lunettes de soleil (UV 400)", checked: false, visible: true },
+                        { name: "Chapeau/casquette", checked: false, visible: true },
+                        { name: "Écharpe légère", checked: false, visible: true },
+                        { name: "Ceinture anti-vol (sac à main)", checked: false, visible: true },
+                        { name: "Sac à dos (20-30L)", checked: false, visible: true },
+                        { name: "Pochette étanche (téléphone/clés)", checked: false, visible: true },
+                        { name: "Parapluie compact", checked: false, visible: true }
+                    ]
+                },
+                electronique: {
+                    name: "Électronique",
+                    items: [
+                        { name: "Téléphone + chargeur + câble", checked: false, visible: true },
+                        { name: "Adaptateur secteur (Type F)", checked: false, visible: true },
+                        { name: "Power bank (10 000 mAh+)", checked: false, visible: true },
+                        { name: "Écouteurs (réduction bruit)", checked: false, visible: true },
+                        { name: "Appareil photo + carte mémoire", checked: false, visible: true },
+                        { name: "Liseuse/tablette", checked: false, visible: true }
+                    ]
+                },
+                divers: {
+                    name: "Divers",
+                    items: [
+                        { name: "Bouteille isotherme", checked: false, visible: true },
+                        { name: "Cadenas (valise/sac)", checked: false, visible: true },
+                        { name: "Sac congélation", checked: false, visible: true },
+                        { name: "Couverts en plastique", checked: false, visible: true },
+                        { name: "Cahier + stylo", checked: false, visible: true },
+                        { name: "Petits cadeaux (hôtes/guides)", checked: false, visible: true },
+                        { name: "Itinéraire (adresses grec/anglais)", checked: false, visible: true }
+                    ]
+                },
+                dernierrev: {
+                    name: "Dernière Vérification (J-1)",
+                    items: [
+                        { name: "Clés de la maison", checked: false, visible: true },
+                        { name: "Vérifier dates péremption médicaments", checked: false, visible: true },
+                        { name: "Piles de rechange (appareil/montre)", checked: false, visible: true },
+                        { name: "Forfait données activé", checked: false, visible: true },
+                        { name: "Peser valise (<23kg soute / <10kg cabine)", checked: false, visible: true },
+                        { name: "Liquides dans sac transparent 1L", checked: false, visible: true },
+                        { name: "Charger tous les appareils à 100%", checked: false, visible: true },
+                        { name: "Enlever anciennes étiquettes", checked: false, visible: true }
+                    ]
+                }
+            }
+        };
+
+        // État actuel de l'application
+        let currentTemplate = null;
+        let templates = [];
+
+        // Charger les templates depuis localStorage
+        function loadTemplates() {
+            const saved = localStorage.getItem('packingListTemplates');
+            if (saved) {
+                templates = JSON.parse(saved);
+            } else {
+                // Créer le template par défaut si rien n'existe
+                templates = [JSON.parse(JSON.stringify(defaultTemplate))];
+                currentTemplate = templates[0];
+            }
+            renderTemplateList();
+            if (!currentTemplate) {
+                loadTemplate(templates[0].name);
+            }
+        }
+
+        // Sauvegarder les templates dans localStorage
+        function saveTemplates() {
+            localStorage.setItem('packingListTemplates', JSON.stringify(templates));
+        }
+
+        // Rendre la liste des templates
+        function renderTemplateList() {
+            const templateListEl = document.getElementById('templateList');
+            templateListEl.innerHTML = '';
+            
+            templates.forEach(template => {
+                const item = document.createElement('div');
+                item.className = 'template-item' + (currentTemplate && currentTemplate.name === template.name ? ' active' : '');
+                item.innerHTML = `
+                    <span>${template.name}</span>
+                    <button onclick="event.stopPropagation(); deleteTemplate('${template.name}')" class="delete-btn" title="Supprimer">×</button>
+                `;
+                item.onclick = () => loadTemplate(template.name);
+                templateListEl.appendChild(item);
+            });
+        }
+
+        // Charger un template
+        function loadTemplate(templateName) {
+            const template = templates.find(t => t.name === templateName);
+            if (template) {
+                currentTemplate = JSON.parse(JSON.stringify(template));
+                renderCategories();
+                renderTemplateList();
+                updateStats();
+            }
+        }
+
+        // Créer un nouveau template
+        function createNewTemplate() {
+            const name = document.getElementById('newTemplateName').value.trim();
+            if (!name) {
+                showModal('Erreur', 'Veuillez entrer un nom pour le nouveau modèle.');
+                return;
+            }
+            
+            if (templates.some(t => t.name === name)) {
+                showModal('Erreur', 'Un modèle avec ce nom existe déjà.');
+                return;
+            }
+            
+            const newTemplate = {
+                name: name,
+                categories: JSON.parse(JSON.stringify(defaultTemplate.categories))
+            };
+            
+            templates.push(newTemplate);
+            saveTemplates();
+            loadTemplate(name);
+            document.getElementById('newTemplateName').value = '';
+        }
+
+        // Sauvegarder le template actuel
+        function saveCurrentTemplate() {
+            if (!currentTemplate) return;
+            
+            const existingIndex = templates.findIndex(t => t.name === currentTemplate.name);
+            if (existingIndex >= 0) {
+                templates[existingIndex] = JSON.parse(JSON.stringify(currentTemplate));
+            } else {
+                templates.push(JSON.parse(JSON.stringify(currentTemplate)));
+            }
+            saveTemplates();
+            showModal('Succès', 'Modèle sauvegardé avec succès !');
+        }
+
+        // Supprimer un template
+        function deleteTemplate(templateName) {
+            if (templates.length <= 1) {
+                showModal('Erreur', 'Vous ne pouvez pas supprimer le dernier modèle.');
+                return;
+            }
+            
+            if (currentTemplate && currentTemplate.name === templateName) {
+                // Charger un autre template avant de supprimer
+                const otherTemplate = templates.find(t => t.name !== templateName);
+                if (otherTemplate) {
+                    loadTemplate(otherTemplate.name);
+                }
+            }
+            
+            templates = templates.filter(t => t.name !== templateName);
+            saveTemplates();
+            renderTemplateList();
+        }
+
+        // Rendre les catégories et articles
+        function renderCategories() {
+            if (!currentTemplate) return;
+            
+            const categoriesEl = document.getElementById('categories');
+            categoriesEl.innerHTML = '';
+            
+            // Remplir le select pour ajouter des articles
+            const categorySelect = document.getElementById('newItemCategory');
+            categorySelect.innerHTML = '<option value="">-- Catégorie --</option>';
+            
+            for (const [catId, category] of Object.entries(currentTemplate.categories)) {
+                // Créer la section de catégorie
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'category';
+                
+                categoryDiv.innerHTML = `
+                    <div class="category-title">
+                        <h2>${category.name}</h2>
+                        <div class="category-actions">
+                            <button onclick="addNewItemToCategory('${catId}')" class="secondary">+ Ajouter</button>
+                        </div>
+                    </div>
+                    <ul class="items-list" id="${catId}-list"></ul>
+                `;
+                
+                categoriesEl.appendChild(categoryDiv);
+                
+                // Ajouter l'option au select
+                const option = document.createElement('option');
+                option.value = catId;
+                option.textContent = category.name;
+                categorySelect.appendChild(option);
+                
+                // Rendre les articles
+                renderItems(catId);
+            }
+        }
+
+        // Rendre les articles d'une catégorie
+        function renderItems(catId) {
+            if (!currentTemplate) return;
+            
+            const category = currentTemplate.categories[catId];
+            const itemsListEl = document.getElementById(`${catId}-list`);
+            itemsListEl.innerHTML = '';
+            
+            category.items.forEach((item, index) => {
+                if (!item.visible) return; // Ne pas afficher les masqués
+                
+                const li = document.createElement('li');
+                li.className = item.checked ? 'checked' : '';
+                
+                li.innerHTML = `
+                    <input type="checkbox" class="item-checkbox" 
+                           ${item.checked ? 'checked' : ''}
+                           onchange="toggleItemCheck('${catId}', ${index})">
+                    <span class="item-label ${item.checked ? 'checked' : ''}" 
+                          onclick="toggleItemCheck('${catId}', ${index})">
+                        ${item.name}
+                    </span>
+                    <div class="item-actions">
+                        <button onclick="hideItem('${catId}', ${index})" class="delete-btn" title="Masquer">−</button>
+                    </div>
+                `;
+                
+                itemsListEl.appendChild(li);
+            });
+            
+            updateStats();
+        }
+
+        // Basculer l'état coché d'un article
+        function toggleItemCheck(catId, index) {
+            if (!currentTemplate) return;
+            currentTemplate.categories[catId].items[index].checked = 
+                !currentTemplate.categories[catId].items[index].checked;
+            renderItems(catId);
+        }
+
+        // Masquer un article
+        function hideItem(catId, index) {
+            if (!currentTemplate) return;
+            currentTemplate.categories[catId].items[index].visible = false;
+            renderItems(catId);
+        }
+
+        // Ajouter un nouvel article
+        function addNewItem() {
+            const name = document.getElementById('newItemName').value.trim();
+            const categoryId = document.getElementById('newItemCategory').value;
+            
+            if (!name || !categoryId) {
+                showModal('Erreur', 'Veuillez entrer un nom et sélectionner une catégorie.');
+                return;
+            }
+            
+            if (!currentTemplate) return;
+            
+            currentTemplate.categories[categoryId].items.push({
+                name: name,
+                checked: false,
+                visible: true
+            });
+            
+            document.getElementById('newItemName').value = '';
+            document.getElementById('newItemCategory').value = '';
+            renderItems(categoryId);
+        }
+
+        // Ajouter directement à une catégorie (bouton + dans la catégorie)
+        function addNewItemToCategory(catId) {
+            const name = prompt('Nom du nouvel article:');
+            if (!name) return;
+            
+            if (!currentTemplate) return;
+            
+            currentTemplate.categories[catId].items.push({
+                name: name.trim(),
+                checked: false,
+                visible: true
+            });
+            
+            renderItems(catId);
+        }
+
+        // Réinitialiser à la liste par défaut (Grèce)
+        function resetToDefault() {
+            if (!confirm('Voulez-vous vraiment réinitialiser la liste actuelle avec le modèle Grèce par défaut ?')) {
+                return;
+            }
+            
+            if (!currentTemplate) return;
+            
+            currentTemplate.categories = JSON.parse(JSON.stringify(defaultTemplate.categories));
+            renderCategories();
+        }
+
+        // Tout afficher (annuler les masquages)
+        function toggleAllVisibility() {
+            if (!currentTemplate) return;
+            
+            for (const catId in currentTemplate.categories) {
+                currentTemplate.categories[catId].items.forEach(item => {
+                    item.visible = true;
+                });
+            }
+            renderCategories();
+        }
+
+        // Décocher tout
+        function clearAllSelections() {
+            if (!currentTemplate) return;
+            
+            for (const catId in currentTemplate.categories) {
+                currentTemplate.categories[catId].items.forEach(item => {
+                    item.checked = false;
+                });
+            }
+            renderCategories();
+        }
+
+        // Générer le texte pour export
+        function generateExportText() {
+            if (!currentTemplate) return '';
+            
+            let text = `LISTE DE VALISE - ${currentTemplate.name}\n`;
+            text += '='.repeat(50) + '\n\n';
+            
+            let totalItems = 0;
+            let checkedItems = 0;
+            
+            for (const [catId, category] of Object.entries(currentTemplate.categories)) {
+                const visibleItems = category.items.filter(i => i.visible);
+                if (visibleItems.length === 0) continue;
+                
+                text += `${category.name.toUpperCase()}\n`;
+                text += '-'.repeat(50) + '\n';
+                
+                visibleItems.forEach(item => {
+                    const status = item.checked ? '[X]' : '[ ]';
+                    text += `${status} ${item.name}\n`;
+                    totalItems++;
+                    if (item.checked) checkedItems++;
+                });
+                text += '\n';
+            }
+            
+            text += '\n';
+            text += `STATISTIQUES: ${checkedItems}/${totalItems} articles cochés\n`;
+            
+            return text;
+        }
+
+        // Copier dans le presse-papiers
+        async function copyToClipboard() {
+            const text = generateExportText();
+            if (!text) return;
+            
+            try {
+                await navigator.clipboard.writeText(text);
+                showModal('Succès', 'Liste copiée dans le presse-papiers !');
+            } catch (err) {
+                // Méthode alternative pour les navigateurs plus anciens
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showModal('Succès', 'Liste copiée dans le presse-papiers !');
+            }
+        }
+
+        // Télécharger comme fichier texte
+        function downloadAsText() {
+            const text = generateExportText();
+            if (!text) return;
+            
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `liste_valise_${currentTemplate.name.replace(/\s+/g, '_')}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Télécharger comme PDF (via impression)
+        function downloadAsPDF() {
+            // Sauvegarder l'état actuel
+            const currentState = JSON.parse(JSON.stringify(currentTemplate));
+            
+            // Créer une nouvelle fenêtre avec le contenu pour impression
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Liste de Valise - ${currentTemplate.name}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        h1 { color: #2c3e50; }
+                        h2 { color: #3498db; margin-top: 20px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+                        .category { margin-bottom: 20px; }
+                        .items-list { list-style: none; }
+                        .items-list li { padding: 5px 0; }
+                        .checked { text-decoration: line-through; color: #999; }
+                        .stats { margin-top: 20px; text-align: center; color: #666; }
+                        @media print {
+                            body { margin: 0; padding: 10px; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <h1>LISTE DE VALISE - ${currentTemplate.name}</h1>
+            `);
+            
+            // Ajouter le contenu
+            for (const [catId, category] of Object.entries(currentTemplate.categories)) {
+                const visibleItems = category.items.filter(i => i.visible);
+                if (visibleItems.length === 0) continue;
+                
+                printWindow.document.write(`
+                    <div class="category">
+                        <h2>${category.name}</h2>
+                        <ul class="items-list">
+                `);
+                
+                visibleItems.forEach(item => {
+                    const status = item.checked ? 'checked' : '';
+                    printWindow.document.write(`
+                        <li class="${item.checked ? 'checked' : ''}">
+                            <input type="checkbox" ${item.checked ? 'checked' : ''} disabled> 
+                            ${item.name}
+                        </li>
+                    `);
+                });
+                
+                printWindow.document.write(`
+                        </ul>
+                    </div>
+                `);
+            }
+            
+            let totalItems = 0;
+            let checkedItems = 0;
+            for (const catId in currentTemplate.categories) {
+                currentTemplate.categories[catId].items.forEach(item => {
+                    if (item.visible) {
+                        totalItems++;
+                        if (item.checked) checkedItems++;
+                    }
+                });
+            }
+            
+            printWindow.document.write(`
+                    <div class="stats">
+                        <p>STATISTIQUES: ${checkedItems}/${totalItems} articles cochés</p>
+                        <p>Généré le: ${new Date().toLocaleDateString('fr-FR')}</p>
+                    </div>
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            
+            // Attendre que le contenu soit chargé
+            setTimeout(() => {
+                printWindow.print();
+            }, 500);
+        }
+
+        // Prévisualiser l'export
+        function showPreview() {
+            const previewEl = document.getElementById('exportPreview');
+            const text = generateExportText();
+            
+            previewEl.textContent = text;
+            previewEl.style.display = 'block';
+        }
+
+        // Mettre à jour les statistiques
+        function updateStats() {
+            if (!currentTemplate) return;
+            
+            let totalItems = 0;
+            let visibleItems = 0;
+            let checkedItems = 0;
+            
+            for (const catId in currentTemplate.categories) {
+                currentTemplate.categories[catId].items.forEach(item => {
+                    totalItems++;
+                    if (item.visible) visibleItems++;
+                    if (item.visible && item.checked) checkedItems++;
+                });
+            }
+            
+            const statsEl = document.getElementById('stats');
+            statsEl.innerHTML = `
+                <strong>${currentTemplate.name}</strong> : 
+                ${visibleItems} articles visibles / ${totalItems} au total | 
+                ${checkedItems} cochés
+            `;
+        }
+
+        // Modal functions
+        function showModal(title, message) {
+            const modal = document.getElementById('modal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+            
+            modalTitle.textContent = title;
+            modalBody.textContent = message;
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        // Fermer le modal en cliquant à l'extérieur
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Initialisation
+        window.onload = function() {
+            loadTemplates();
+        };
+
+        // Sauvegarder automatiquement lors de la fermeture
+        window.onbeforeunload = function() {
+            if (currentTemplate) {
+                const existingIndex = templates.findIndex(t => t.name === currentTemplate.name);
+                if (existingIndex >= 0) {
+                    templates[existingIndex] = JSON.parse(JSON.stringify(currentTemplate));
+                } else {
+                    templates.push(JSON.parse(JSON.stringify(currentTemplate)));
+                }
+                saveTemplates();
+            }
+        };
+    </script>
+</body>
+</html>
