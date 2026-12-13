@@ -97,7 +97,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:0 22px 10px}
     <p class="sub" id="list-sub"></p>
     <div id="list"></div>
     <div class="items-actions no-print">
-      <button id="btn-copy" class="small">Copier la liste</button>
+      <button id="btn-copy" class="small">Copier la fiche complète</button>
       <button id="btn-print" class="small">Imprimer</button>
       <button id="btn-clear" class="small">Tout décocher</button>
     </div>
@@ -1302,6 +1302,33 @@ function newWeek(){
 }
 
 function copyList(){
+  var lines = [];
+  lines.push("PLANIMIX - " + monLabel().toUpperCase());
+  lines.push("Foyer de 3 (2 adultes + 1 ado sportif) - recettes pour 4 parts (batch = 6 parts)");
+  lines.push("");
+  var days = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+  days.forEach(function(day){
+    var slots = SLOTS.filter(function(s){ return s.day === day; });
+    slots.forEach(function(slot){
+      var r = BY_ID[state.week[slot.key]];
+      if (!r) return;
+      var parts = r.parts || 4;
+      lines.push(day.toUpperCase() + " - " + slot.meal.toUpperCase() + " : " + r.nom);
+      lines.push("  Temps : " + r.minutes + " min | ≈" + r.cout.toFixed(2).replace('.', ',') + " €/part | " + parts + " parts | " + r.tag);
+      lines.push("  Ingrédients : " + r.ingredients.map(function(ing){
+        return ing[1] + " " + fmtQty({ q: ing[2], u: ing[3] });
+      }).join(" ; "));
+      lines.push("  Préparation :");
+      r.steps.forEach(function(s, i){ lines.push("    " + (i + 1) + ". " + s); });
+      if (r.astuce) lines.push("  Astuce : " + r.astuce);
+      if (r.restes) lines.push("  Restes : " + r.restes);
+      lines.push("  Placard : " + (r.staples || []).join(", "));
+      lines.push("");
+    });
+  });
+  lines.push("================================");
+  lines.push("LISTE DE COURSES - " + monLabel());
+  lines.push("================================");
   var items = aggShoppingList(state.week);
   var groups = {};
   items.forEach(function(it){
@@ -1309,20 +1336,20 @@ function copyList(){
     if (!groups[ray]) groups[ray] = [];
     groups[ray].push(it);
   });
-  var lines = ["Liste de courses - " + monLabel(), ""];
   RAYON_ORDER.forEach(function(ray){
     if (!groups[ray]) return;
-    lines.push(ray.toUpperCase());
-    groups[ray].forEach(function(it){ lines.push("- " + it.label + " : " + fmtQty(it)); });
     lines.push("");
+    lines.push("[" + ray.toUpperCase() + "]");
+    groups[ray].forEach(function(it){ lines.push("- " + it.label + " : " + fmtQty(it)); });
   });
   var pantry = pantryList(state.week);
   if (pantry.length){
-    lines.push("PLACARD A VERIFIER");
+    lines.push("");
+    lines.push("[PLACARD A VERIFIER]");
     pantry.forEach(function(st){ lines.push("- " + st); });
   }
   var text = lines.join("\n");
-  var done = function(){ var b = document.getElementById("btn-copy"); b.textContent = "Liste copiée"; setTimeout(function(){ b.textContent = "Copier la liste"; }, 1600); };
+  var done = function(){ var b = document.getElementById("btn-copy"); b.textContent = "Fiche copiée"; setTimeout(function(){ b.textContent = "Copier la fiche complète"; }, 1600); };
   if (navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
   } else { fallbackCopy(text); done(); }
@@ -1330,9 +1357,12 @@ function copyList(){
 function fallbackCopy(text){
   var ta = document.createElement("textarea");
   ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
   document.body.appendChild(ta);
+  ta.focus();
   ta.select();
-  try { document.execCommand("cut"); } catch(e){}
+  try { document.execCommand("copy"); } catch(e){}
   document.body.removeChild(ta);
 }
 
